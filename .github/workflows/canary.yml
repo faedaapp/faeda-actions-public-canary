@@ -1,0 +1,33 @@
+name: FAEDA Actions Canary
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify-runner:
+    name: Verify hosted runner and artifact retention
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Record canary evidence
+        run: |
+          {
+            echo "status=runner-started"
+            echo "repository=${GITHUB_REPOSITORY}"
+            echo "commit=${GITHUB_SHA}"
+            echo "runner_os=${RUNNER_OS}"
+            echo "runner_arch=${RUNNER_ARCH}"
+          } > canary-evidence.txt
+      - name: Upload canary evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: faeda-actions-canary-${{ github.sha }}
+          path: canary-evidence.txt
+          if-no-files-found: error
+          retention-days: 1
